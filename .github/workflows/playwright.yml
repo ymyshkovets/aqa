@@ -1,27 +1,54 @@
-name: Playwright Tests
+name: Playwright Tests with Allure Report
+
 on:
   push:
-    branches: [ main, master ]
+    branches: [main] # Запускать при пуше в основную ветку
   pull_request:
-    branches: [ main, master ]
+    branches: [main] # Запускать при создании/обновлении Pull Request в основную ветку
+  workflow_dispatch: # Позволяет запускать вручную из интерфейса GitHub Actions
+
 jobs:
-  test:
-    timeout-minutes: 60
-    runs-on: ubuntu-latest
+  e2e-tests:
+    runs-on: ubuntu-latest # Запускаем на последней версии Ubuntu
+
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: lts/*
-    - name: Install dependencies
-      run: npm ci
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
-    - name: Run Playwright tests
-      run: npx playwright test
-    - uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() }}
-      with:
-        name: playwright-report
-        path: playwright-report/
-        retention-days: 30
+      - name: Checkout code
+        uses: actions/checkout@v4 # Получаем код из репозитория
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # Используйте версию Node.js, подходящую для вашего проекта
+          cache: 'npm' # Или 'yarn', если вы используете Yarn
+
+      - name: Install dependencies
+        run: npm ci # Или 'yarn install --frozen-lockfile' для Yarn
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps # Устанавливаем браузеры, необходимые для Playwright
+
+      - name: Run Playwright tests
+        run: npx playwright test --reporter=list,allure-playwright # Запускаем тесты, указывая репортер
+        env:
+          CI: true # Устанавливаем переменную окружения CI, полезно для Playwright
+
+      - name: Generate Allure report
+        # Шаг для генерации самого отчета Allure.
+        # Мы делаем это после тестов, так как они создают директорию allure-results.
+        # Требует установки allure-commandline.
+        if: always() # Всегда выполнять этот шаг, даже если тесты упали (для сбора результатов)
+        run: |
+          npm install -g allure-commandline # Устанавливаем allure-commandline в runner'е
+          allure generate allure-results --clean # Генерируем HTML отчет
+          allure open # Открываем отчет (этот шаг не нужен в CI, но нужен для локального запуска)
+
+      - name: Upload Allure report to GitHub Actions Artifacts
+        # Этот шаг загрузит сгенерированный отчет как артефакт GitHub Actions.
+        # Артефакты доступны для скачивания после выполнения job.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-results # Путь к директории с результатами Allure
+          retention-days: 7 # Как долго хранить артефакт (например, 7 дней)
+
