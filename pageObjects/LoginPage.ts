@@ -14,8 +14,7 @@ export class LoginPage {
     this.usernameInput = this.page.locator('#user-name');
     this.passwordInput = this.page.locator('#password');
     this.loginButton = this.page.locator('#login-button');
-    this.errorMessage = this.page.locator('[data-test="error');
-
+    this.errorMessage = this.page.locator('[data-test="error"]')
 
   }
 
@@ -39,11 +38,6 @@ export class LoginPage {
     await this.fillUsername(username);
     await this.fillPassword(password);
     await this.clickLoginButton();
-  }
-
-  // Метод для получения текста сообщения об ошибке
-  async getErrorMessage(): Promise<string> {
-    return this.errorMessage.textContent() || '';
   }
 
 }
