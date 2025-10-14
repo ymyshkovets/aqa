@@ -4,7 +4,7 @@ import { LoginPage } from '../pageObjects/LoginPage.js';
 import { BasePage } from '../pageObjects/BasePage.js';
 
 test.describe('Login', () => {
-  let loginPage: LoginPage; // Объявляем переменную для нашего Page Object
+  let loginPage: LoginPage; // Объявляем переменfdcv ную для нашего Page Object
   let basePage: BasePage;
 
   test.beforeEach(async ({ page }) => {
@@ -13,13 +13,25 @@ test.describe('Login', () => {
     await basePage.goto('https://www.saucedemo.com/');
   });
 
-  test('Success login', async () => {
+  test('Standart user login', async () => {
     await test.step('Fill username, password and click Login button', async () => {
-      await loginPage.login('standard_user', 'secret_sauce');
+      await loginPage.login(process.env.STANDART_USER as string, process.env.PASSWORD as string);
     });
  
     await test.step('Check URL', async () => {
       await basePage.validateUrl('https://www.saucedemo.com/inventory.html');
     });
   });
-});
+
+  test('Locked user login', async () => {
+    await test.step('Fill username, password and click Login button', async () => {
+      await loginPage.login(process.env.LOCKED_USER as string, process.env.PASSWORD as string);
+    });
+ 
+    await test.step('Check that the warning is displayed', async () => {
+      expect(loginPage.errorMessage).toBeVisible();
+      expect(loginPage.errorMessage).toContainText("Epic sadface: Sorry, this user has been locked out.");
+
+    });
+  });
+})
