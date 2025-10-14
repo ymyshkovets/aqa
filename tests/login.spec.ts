@@ -2,7 +2,6 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pageObjects/LoginPage.js';
 import { BasePage } from '../pageObjects/BasePage.js';
-import { CREDS } from './_libs/env.js';
 
 test.describe('Login', () => {
   let loginPage: LoginPage; // Объявляем переменfdcv ную для нашего Page Object
@@ -16,7 +15,7 @@ test.describe('Login', () => {
 
   test('Standart user login', async () => {
     await test.step('Fill username, password and click Login button', async () => {
-      await loginPage.login(CREDS.standart_user.username, CREDS.standart_user.password);
+      await loginPage.login(process.env.STANDART_USER as string, process.env.PASSWORD as string);
     });
  
     await test.step('Check URL', async () => {
@@ -26,7 +25,7 @@ test.describe('Login', () => {
 
   test('Locked user login', async () => {
     await test.step('Fill username, password and click Login button', async () => {
-      await loginPage.login(CREDS.locked_out_user.username, CREDS.locked_out_user.password);
+      await loginPage.login(process.env.LOCKED_USER as string, process.env.PASSWORD as string);
     });
  
     await test.step('Check that the warning is displayed', async () => {
