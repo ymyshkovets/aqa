@@ -34,4 +34,20 @@ test.describe('Login', () => {
 
     });
   });
+
+  test('Username is required', async () => {
+    await test.step('Fill password', async () => {
+      await loginPage.fillPassword("1234");
+    });
+
+    await test.step('Click Login button', async () => {
+      await loginPage.clickLoginButton();
+    });
+ 
+    await test.step('Check that the warning is displayed', async () => {
+      expect(loginPage.errorMessage).toBeVisible();
+      expect(loginPage.errorMessage).toContainText("Epic sadface: Username is required");
+
+    });
+  });
 })
